@@ -545,6 +545,10 @@ corner badge `font: "Pre"`, or `isIntact: "3"` (full episodes carry "1").
 The episode list places a preview before the full episode of the same
 number, so dedup lets a non-teaser displace a teaser occupying the slot.
 
+Pay tier: `isvip` is `"1"` for both VIP and SVIP episodes, so the tier comes
+from the corner badge font — `font: "SVIP"` → `svip`, otherwise `isvip: "1"`
+→ `vip`, `"0"` → `available`. A teaser badge still wins over the tier.
+
 ---
 
 ### `src/handlers/impl/youku-handler.ts`
@@ -575,10 +579,12 @@ failures propagate so the task retry flow engages; single-page shows never
 call the gateway when no video id is resolvable.
 
 Numbering follows each item's numeric `stage` — never list position;
-availability marks map '' → available, VIP → vip, Express/TVOD → express
-(unknown marks fail safe to express with a warning); trailer rows are skipped
-and duplicate encodevids are deduped. An unparseable page warns and returns an
-empty list so the "no episodes" retry flow engages.
+availability marks map '' → available, VIP → vip, SVIP → svip, Express →
+express (early-access/DRM, unplayable), TVOD → tvod (trial stream, subtitles
+available now, video unlocks later); unknown marks fail safe to express with
+a warning. Trailer rows are skipped and duplicate encodevids are deduped. An
+unparseable page warns and returns an empty list so the "no episodes" retry
+flow engages.
 
 ---
 
@@ -1107,7 +1113,7 @@ type DomainHandler = {
 ```typescript
 // String-valued enum built via createEnum:
 export type EpisodeType =
-  | 'available' | 'vip' | 'svip' | 'preview' | 'locked' | 'teaser' | 'express'
+  | 'available' | 'vip' | 'svip' | 'preview' | 'locked' | 'teaser' | 'express' | 'tvod'
 // plus: EpisodeType object (UPPERCASE key → value), EpisodeTypeSchema (Zod),
 //       EpisodeTypeValues
 ```

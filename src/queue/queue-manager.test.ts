@@ -468,6 +468,41 @@ describe('QueueManager', () => {
     );
   });
 
+  it('should pass tvod episodes through when tvod is in check.downloadTypes and not express', async () => {
+    const configWithTvod = {
+      series: [
+        {
+          name: 'Test Series',
+          url: 'https://wetv.vip/play/123',
+          startTime: '12:00',
+          check: { downloadTypes: ['available', 'tvod'] as EpisodeType[] },
+          download: { downloadDelay: 10, subsBeforeVideo: true },
+        },
+      ],
+      stateFile: 'test-state.json',
+    };
+    AppContext.initialize(new ConfigRegistry(configWithTvod as any), mockNotifier as any);
+
+    (queueManager as any).domainHandlers.set('wetv.vip', mockHandler);
+
+    const tvodEp = { number: 4, url: 'url4', type: EpisodeType.TVOD, extractedAt: new Date() };
+    const expressEp = { number: 5, url: 'url5', type: EpisodeType.EXPRESS, extractedAt: new Date() };
+    mockHandler.extractEpisodes.mockResolvedValue([tvodEp, expressEp] as any);
+
+    await schedulerExecutor({ seriesUrl: 'https://wetv.vip/play/123', attemptNumber: 1 }, 'check:wetv.vip');
+
+    expect(mockScheduler.addTask).toHaveBeenCalledWith(
+      'download:wetv.vip',
+      expect.objectContaining({ episode: tvodEp }),
+      0,
+    );
+    expect(mockScheduler.addTask).not.toHaveBeenCalledWith(
+      'download:wetv.vip',
+      expect.objectContaining({ episode: expressEp }),
+      0,
+    );
+  });
+
   it('should execute download task successfully', async () => {
     const task = {
       seriesUrl: 'https://wetv.vip/play/123',

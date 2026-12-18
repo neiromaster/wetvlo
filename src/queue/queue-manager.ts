@@ -720,10 +720,11 @@ export class QueueManager {
     const { downloadTypes } = config.check;
 
     // Filter for episodes matching download types and not yet downloaded.
-    // express (TVOD) episodes are downloaded only when `express` is listed in
-    // check.downloadTypes. subsBeforeVideo is a download-time behavior, not a
-    // filter: an attempted locked episode becomes a subtitles-only grab
-    // ("NN:subs") that upgrades to the full episode once the video unlocks.
+    // TVOD (tvod) and Express (express) are separate opt-in types: an episode
+    // is downloaded only when its type is listed in check.downloadTypes.
+    // subsBeforeVideo is a download-time behavior, not a filter: an attempted
+    // locked episode becomes a subtitles-only grab ("NN:subs") that upgrades
+    // to the full episode once the video unlocks.
     const newEpisodes = episodes.filter((ep) => {
       const shouldDownload = downloadTypes.includes(ep.type as EpisodeType);
       // Get state path from config

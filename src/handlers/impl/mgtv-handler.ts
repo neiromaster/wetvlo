@@ -13,7 +13,7 @@ type MGTVResponse = {
       t2: string; // Title (e.g. "EP 1", or "Preview EP 1" for teasers)
       t3?: string; // Alternate title (matches t2)
       t4: string; // Chinese title (e.g. "第1集" — same for full episodes and teasers)
-      isvip: string; // "1" = VIP, "0" = Free
+      isvip: string; // "1" = VIP or SVIP, "0" = Free (the tier is in the corner badge)
       url: string; // Relative URL (e.g. "/b/823701/23967831.html")
       video_id: string;
       clip_id: string;
@@ -21,7 +21,9 @@ type MGTVResponse = {
       ts: string; // Timestamp
       isIntact?: string; // "1" = full episode, "3" = preview clip (observed 2026-11-04)
       corner?: Array<{
-        // UI badges; teasers carry {area:"rightUp", flag:"2", font:"Pre"}
+        // UI badges: teasers carry {flag:"2", font:"Pre"}; paid episodes carry
+        // {area:"rightUp", flag:"1", font:"VIP"} or {…, font:"SVIP"} — the
+        // only place MGTV distinguishes VIP from SVIP (isvip is "1" for both)
         area: string;
         flag: string;
         color: string;
@@ -77,10 +79,16 @@ export class MGTVHandler extends BaseHandler {
 
         const episodeUrl = `https://w.mgtv.com${item.url}`;
 
-        // A teaser is a content kind, not a pay tier — it wins over
-        // VIP/available so check.downloadTypes can gate it independently
-        // (excluded by default).
-        let type = item.isvip === '1' ? EpisodeType.VIP : EpisodeType.AVAILABLE;
+        // Pay tier: isvip is "1" for both VIP and SVIP episodes, so the tier
+        // comes from the corner badge font ("VIP" / "SVIP"). A teaser is a
+        // content kind, not a pay tier — it wins over VIP/SVIP/available so
+        // check.downloadTypes can gate it independently (excluded by default).
+        let type = EpisodeType.AVAILABLE;
+        if (this.isSvipEpisode(item)) {
+          type = EpisodeType.SVIP;
+        } else if (item.isvip === '1') {
+          type = EpisodeType.VIP;
+        }
         if (this.isTeaserEpisode(item)) {
           type = EpisodeType.TEASER;
         }
@@ -124,6 +132,16 @@ export class MGTVHandler extends BaseHandler {
       return true;
     }
     return item.corner?.some((badge) => /^pre/i.test(badge.font ?? '')) ?? false;
+  }
+
+  /**
+   * Detect SVIP-tier episodes. MGTV marks both VIP and SVIP episodes with
+   * isvip "1"; the only difference is the corner badge font —
+   * {area: "rightUp", flag: "1", font: "SVIP"} (observed 2026-12-16,
+   * series 930200 EP 15, while EP 14 carries font "VIP").
+   */
+  private isSvipEpisode(item: MGTVResponse['data']['list'][number]): boolean {
+    return item.corner?.some((badge) => /^svip$/i.test(badge.font ?? '')) ?? false;
   }
 
   /**

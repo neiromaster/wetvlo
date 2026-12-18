@@ -99,9 +99,9 @@ describe('YoukuHandler', () => {
       expect(episodes[0]?.title).toBe('Good Night 01');
     });
 
-    it('types TVOD-marked episodes as express', async () => {
+    it('types TVOD-marked episodes as tvod', async () => {
       // Live mark vocabulary (Notes of DNA Appraiser, 2026-11-01): TVOD is the
-      // pay-per-view label — a paid category like Express, not free content.
+      // pay-per-view label — trial stream now, subtitles available, video later.
       const item =
         '{"type":10013,"data":{"videoType":"正片","title":"Notes of DNA Appraiser 07","stage":7,"action":{"value":"VID7"},"mark":{"data":{"text":"TVOD"}}}}';
       stubPage(`<html><body><script>{"items":[${item}]}</script></body></html>`);
@@ -110,7 +110,31 @@ describe('YoukuHandler', () => {
 
       expect(episodes).toHaveLength(1);
       expect(episodes[0]?.number).toBe(7);
+      expect(episodes[0]?.type).toBe(EpisodeType.TVOD);
+    });
+
+    it('types Express-marked episodes as express', async () => {
+      const item =
+        '{"type":10013,"data":{"videoType":"正片","title":"Fifth Place Fortune 29","stage":29,"action":{"value":"VID29"},"mark":{"data":{"text":"Express"}}}}';
+      stubPage(`<html><body><script>{"items":[${item}]}</script></body></html>`);
+
+      const episodes = await handler.extractEpisodes(EP_URL);
+
+      expect(episodes).toHaveLength(1);
       expect(episodes[0]?.type).toBe(EpisodeType.EXPRESS);
+    });
+
+    it('types SVIP-marked episodes as svip', async () => {
+      // Proactive: Youku is reported to carry an SVIP tier; map it to svip
+      // rather than letting it fall into the unknown-mark fail-safe.
+      const item =
+        '{"type":10013,"data":{"videoType":"正片","title":"Good Night 05","stage":5,"action":{"value":"VID5"},"mark":{"data":{"text":"SVIP"}}}}';
+      stubPage(`<html><body><script>{"items":[${item}]}</script></body></html>`);
+
+      const episodes = await handler.extractEpisodes(EP_URL);
+
+      expect(episodes).toHaveLength(1);
+      expect(episodes[0]?.type).toBe(EpisodeType.SVIP);
     });
 
     it('fails safe on an unknown mark: express with a warning', async () => {

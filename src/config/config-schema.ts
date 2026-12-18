@@ -40,7 +40,7 @@ export const DownloadSettingsSchema = z.object({
     .optional()
     .describe(
       'Download subtitles for locked/TVOD episodes and fetch the video once it appears ' +
-        '(attempting TVOD episodes additionally requires "express" in check.downloadTypes)',
+        '(attempting TVOD episodes additionally requires "tvod" in check.downloadTypes)',
     ),
 });
 

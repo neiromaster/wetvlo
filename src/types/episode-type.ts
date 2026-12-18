@@ -1,6 +1,15 @@
 import { createEnum } from '../utils/create-enum';
 
-const episodeTypeValues = createEnum(['available', 'vip', 'svip', 'preview', 'locked', 'teaser', 'express'] as const);
+const episodeTypeValues = createEnum([
+  'available',
+  'vip',
+  'svip',
+  'preview',
+  'locked',
+  'teaser',
+  'express',
+  'tvod',
+] as const);
 
 export const EpisodeType = episodeTypeValues.object;
 

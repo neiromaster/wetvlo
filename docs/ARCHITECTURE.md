@@ -125,7 +125,7 @@ type AppDependencies = {
 - `fetchHtml()` — load HTML with cookies
 - `parseHtml()` — Cheerio parsing
 - `parseEpisodeNumber()` — extract episode number
-- `parseEpisodeType()` — determine episode type (returns `EpisodeType`: `'available'` | `'vip'` | `'svip'` | `'preview'` | `'locked'` | `'teaser'` | `'express'`)
+- `parseEpisodeType()` — determine episode type (returns `EpisodeType`: `'available'` | `'vip'` | `'svip'` | `'preview'` | `'locked'` | `'teaser'` | `'express'` | `'tvod'`)
 
 **Implementations:**
 - `WeTVHandler` — wetv.vip

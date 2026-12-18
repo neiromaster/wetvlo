@@ -41,10 +41,11 @@ type AnthologyContainer = {
  * 2026-11-12 on a 41-episode show whose SSR held only stages 1-35).
  *
  * Numbering uses the `stage` of 正片 items — NEVER list position (trailers can
- * sit anywhere with any stage). Mark vocabulary (live-verified 2026-11-01):
- * '' → available, VIP → vip, Express and TVOD → express; unknown non-empty
- * marks fail safe to express with a warning (a new site label must never
- * become silently downloadable). 预告片/Trailer rows are skipped entirely
+ * sit anywhere with any stage). Mark vocabulary: '' → available, VIP → vip,
+ * SVIP → svip, Express → express (early-access/DRM, unplayable), TVOD → tvod
+ * (trial stream, subtitles available now, video unlocks later); unknown
+ * non-empty marks fail safe to express with a warning (a new site label must
+ * never become silently downloadable). 预告片/Trailer rows are skipped entirely
  * (they are noise for downloading and would collide with real episode
  * numbers).
  */
@@ -97,8 +98,12 @@ export class YoukuHandler extends BaseHandler {
       let type: EpisodeType = EpisodeType.AVAILABLE;
       if (mark === 'VIP') {
         type = EpisodeType.VIP;
-      } else if (mark === 'Express' || mark === 'TVOD') {
+      } else if (mark === 'SVIP') {
+        type = EpisodeType.SVIP;
+      } else if (mark === 'Express') {
         type = EpisodeType.EXPRESS;
+      } else if (mark === 'TVOD') {
+        type = EpisodeType.TVOD;
       } else if (mark !== '') {
         if (!warnedMarks.has(mark)) {
           warnedMarks.add(mark);

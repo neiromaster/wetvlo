@@ -96,7 +96,7 @@ Controls how the system downloads episodes.
 | `backoffMultiplier` | number | 2 | Multiplier for exponential backoff: `initialTimeout * backoffMultiplier^retryCount` ± jitter. Must be >= 1. |
 | `jitterPercentage` | number | 10 | Jitter percentage (0-100) applied to retry delays to avoid thundering herd. |
 | `minDuration` | number | 0 | Minimum video duration in seconds to consider a download valid (0 disables the check). Must be >= 0. |
-| `subsBeforeVideo` | boolean | false | Download subtitles for locked/TVOD episodes now and fetch the video once it becomes available. Attempting TVOD episodes additionally requires `express` in `check.downloadTypes`. |
+| `subsBeforeVideo` | boolean | false | Download subtitles for locked/TVOD episodes now and fetch the video once it becomes available. Attempting TVOD episodes additionally requires `tvod` in `check.downloadTypes`. |
 
 ## Episode Types
 
@@ -110,7 +110,8 @@ Controls how the system downloads episodes.
 | `preview` | Preview episodes. |
 | `locked` | Locked episodes. |
 | `teaser` | Teaser/trailer episodes. MGTV "Preview EP N" clips (promos occupying an episode slot before release) come through as this type. |
-| `express` | Express (TVOD / early-access) episodes. Required for `download.subsBeforeVideo` to attempt TVOD episodes. |
+| `express` | Express (early-access) episodes. On Youku these fail with a DRM error (-4008) — no streams or subtitles. |
+| `tvod` | TVOD (pay-per-view) episodes. On Youku the stream is a trial but subtitles are available now. Required for `download.subsBeforeVideo` to attempt TVOD episodes. |
 
 ## Cookies and Firefox
 

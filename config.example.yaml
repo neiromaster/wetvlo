@@ -90,7 +90,7 @@ globalConfig:
     initialTimeout: 5 # Initial retry delay in seconds
     backoffMultiplier: 2 # Exponential backoff multiplier
     jitterPercentage: 10 # Random jitter (0-100%)
-  # subsBeforeVideo: false # Download subtitles for locked/TVOD episodes now and the video once it appears (requires "express" in check.downloadTypes for TVOD attempts)
+  # subsBeforeVideo: false # Download subtitles for locked/TVOD episodes now and the video once it appears (requires "tvod" in check.downloadTypes for TVOD attempts)
 
   # =============================================================================
   # Subtitle languages (optional)
